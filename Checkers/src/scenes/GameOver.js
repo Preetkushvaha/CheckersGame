@@ -58,7 +58,7 @@ export class GameOver extends Phaser.Scene {
         const pg = this.add.graphics();
         if (isDraw) {
             // Show both pieces side-by-side to represent a draw
-            const leftX = W / 2 - 30, rightX = W / 2 + 30, py = 395;
+            const leftX = W / 2 - 30, rightX = W / 2 + 30, py = 388;
             pg.fillStyle(0x000000, 0.3);
             pg.fillCircle(leftX + 2, py + 2, 18);
             pg.fillStyle(0xBB1A00); pg.fillCircle(leftX, py, 18);
@@ -68,23 +68,13 @@ export class GameOver extends Phaser.Scene {
             pg.fillStyle(0x1A1A1A); pg.fillCircle(rightX, py, 18);
             pg.fillStyle(0x4A4A4A, 0.6); pg.fillCircle(rightX - 5, py - 5, 7);
         } else {
-            const px = W / 2, py = 395;
+            const px = W / 2, py = 388;
             pg.fillStyle(0x000000, 0.3);
             pg.fillCircle(px + 3, py + 3, 22);
             pg.fillStyle(this.winner === 1 ? 0xBB1A00 : 0x1A1A1A);
             pg.fillCircle(px, py, 22);
             pg.fillStyle(this.winner === 1 ? 0xFF5533 : 0x4A4A4A, 0.6);
             pg.fillCircle(px - 6, py - 6, 9);
-        }
-
-        // Duration
-        if (this.duration > 0) {
-            const mins = Math.floor(this.duration / 60);
-            const secs = this.duration % 60;
-            const durStr = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
-            this.add.text(W / 2, 444, `Game duration: ${durStr}`, {
-                fontSize: '14px', color: '#445544', fontFamily: 'Arial'
-            }).setOrigin(0.5);
         }
 
         // Buttons

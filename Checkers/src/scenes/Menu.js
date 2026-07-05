@@ -43,13 +43,15 @@ export class Menu extends Phaser.Scene {
         div.lineBetween(W / 2 - 180, 292, W / 2 + 180, 292);
 
         // Player name badge
+        this.userBadge = [];
         if (user) {
             const badgeBg = this.add.graphics();
             badgeBg.fillStyle(0x110830, 1);
             badgeBg.fillRoundedRect(W / 2 - 100, 302, 200, 28, 8);
-            this.add.text(W / 2, 316, `👤  ${user.username}`, {
+            const badgeText = this.add.text(W / 2, 316, `👤  ${user.username}`, {
                 fontSize: '13px', color: '#887766', fontFamily: 'Arial'
             }).setOrigin(0.5);
+            this.userBadge.push(badgeBg, badgeText);
         }
 
         // === MAIN BUTTONS ===
@@ -80,10 +82,6 @@ export class Menu extends Phaser.Scene {
         }).setOrigin(0.5);
 
         // === DIFFICULTY BUTTONS (hidden initially) ===
-        this.diffLabel = this.add.text(W / 2, 330, 'Select Difficulty', {
-            fontSize: '18px', color: '#666666', fontFamily: 'Arial'
-        }).setOrigin(0.5).setVisible(false);
-
         this.diffGroup = [];
         this.diffGroup.push(...this.createButton(W / 2, 395, 'Easy',   '#44DD77', 0x0D2211, () => {
             this.scene.start('Game', { mode: 'pvai', difficulty: 'easy' });
@@ -137,7 +135,7 @@ export class Menu extends Phaser.Scene {
         this.lbBtn.setVisible(false);
         this.lbDivider.setVisible(false);
         this.footerText.setVisible(false);
-        this.diffLabel.setVisible(true);
+        this.userBadge.forEach(o => o.setVisible(false));
         this.diffGroup.forEach(o => o.setVisible(true));
         this.backBtn.setVisible(true);
         this.backBtnBg.setVisible(true);
@@ -146,7 +144,6 @@ export class Menu extends Phaser.Scene {
 
     showMain() {
         this.diffGroup.forEach(o => o.setVisible(false));
-        this.diffLabel.setVisible(false);
         this.backBtn.setVisible(false);
         this.backBtnBg.setVisible(false);
         this.backBtnBorder.setVisible(false);
@@ -154,6 +151,7 @@ export class Menu extends Phaser.Scene {
         this.lbBtn.setVisible(true);
         this.lbDivider.setVisible(true);
         this.footerText.setVisible(true);
+        this.userBadge.forEach(o => o.setVisible(true));
     }
 
     createButton(x, y, label, textColor, bgColor, callback) {
