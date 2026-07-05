@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Checkers</title>
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #040218;
+            touch-action: none;
+        }
+
+        #game-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #game-container canvas {
+            display: block;
+            max-width: 100% !important;
+            max-height: 100% !important;
+        }
+
+        /* Portrait mode — ask user to rotate */
+        #rotate-msg {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #040218;
+            z-index: 9999;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        #rotate-msg .icon {
+            font-size: 64px;
+            animation: spin 2s ease-in-out infinite;
+        }
+
+        #rotate-msg p {
+            color: #AAAAAA;
+            font-family: Arial, sans-serif;
+            font-size: 18px;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        @keyframes spin {
+            0%   { transform: rotate(0deg);   }
+            40%  { transform: rotate(90deg);  }
+            60%  { transform: rotate(90deg);  }
+            100% { transform: rotate(90deg);  }
+        }
+
+        @media screen and (orientation: portrait) {
+            #rotate-msg { display: flex; }
+        }
+    </style>
+</head>
+<body>
+    <div id="rotate-msg">
+        <div class="icon">📱</div>
+        <p>Please rotate your device to landscape mode to play Checkers.</p>
+    </div>
+    <div id="game-container"></div>
+    <script>
+        // Redirect to login if not authenticated
+        if (!localStorage.getItem('checkers_token')) {
+            window.location.href = '/login.html';
+        }
+    </script>
+    <script src="./phaser.js"></script>
+    <script type="module" src="./src/main.js"></script>
+</body>
+</html>

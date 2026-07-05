@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Checkers — Login</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: Arial, sans-serif;
+    background: #040218;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Checkerboard background */
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(45deg, #080430 25%, transparent 25%),
+      linear-gradient(-45deg, #080430 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #080430 75%),
+      linear-gradient(-45deg, transparent 75%, #080430 75%);
+    background-size: 50px 50px;
+    background-position: 0 0, 0 25px, 25px -25px, -25px 0px;
+    opacity: 0.5;
+  }
+
+  .card {
+    position: relative; z-index: 1;
+    background: #0a0630;
+    border: 1px solid #440000;
+    border-radius: 14px;
+    padding: 40px 36px;
+    width: 380px;
+    max-width: 95vw;
+    box-shadow: 0 0 40px rgba(180,0,0,0.15);
+  }
+
+  .logo { text-align: center; margin-bottom: 8px; }
+  .logo h1 { color: #cc2200; font-size: 42px; font-weight: 900; letter-spacing: 2px; }
+  .logo p  { color: #553333; font-size: 13px; margin-top: 2px; }
+
+  .divider { border: none; border-top: 1px solid #220000; margin: 22px 0; }
+
+  .tabs { display: flex; margin-bottom: 24px; border-radius: 8px; overflow: hidden; border: 1px solid #220000; }
+  .tab-btn {
+    flex: 1; padding: 11px; background: #080420; color: #555;
+    border: none; cursor: pointer; font-size: 14px; font-weight: bold; transition: all .2s;
+  }
+  .tab-btn.active { background: #cc2200; color: #fff; }
+
+  label { display: block; color: #666; font-size: 12px; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; }
+  input {
+    width: 100%; padding: 12px 14px; margin-bottom: 14px;
+    background: #07051a; border: 1px solid #221133;
+    border-radius: 7px; color: #eee; font-size: 15px;
+  }
+  input:focus { outline: none; border-color: #cc2200; }
+
+  .btn-submit {
+    width: 100%; padding: 13px; background: #cc2200; color: #fff;
+    border: none; border-radius: 7px; font-size: 16px; font-weight: bold;
+    cursor: pointer; margin-top: 4px; transition: background .2s;
+  }
+  .btn-submit:hover { background: #aa1a00; }
+  .btn-submit:disabled { background: #441100; color: #666; cursor: not-allowed; }
+
+  .msg { text-align: center; font-size: 13px; margin-top: 12px; min-height: 18px; }
+  .msg.error   { color: #ff4444; }
+  .msg.success { color: #44cc77; }
+
+  .register-field { display: none; }
+
+  /* decorative pieces */
+  .pieces {
+    display: flex; justify-content: center; gap: 12px; margin-bottom: 22px;
+  }
+  .piece {
+    width: 22px; height: 22px; border-radius: 50%; position: relative;
+  }
+  .piece.red   { background: #cc2200; box-shadow: inset -3px -3px 6px rgba(0,0,0,0.4); }
+  .piece.black { background: #222; box-shadow: inset -3px -3px 6px rgba(0,0,0,0.6); }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+
+<div class="card">
+  <div class="logo">
+    <h1>CHECKERS</h1>
+    <p>Classic Board Game</p>
+  </div>
+
+  <div class="pieces">
+    <div class="piece red"></div>
+    <div class="piece black"></div>
+    <div class="piece red"></div>
+    <div class="piece black"></div>
+    <div class="piece red"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+    <button class="tab-btn" onclick="switchTab('register')">Register</button>
+  </div>
+
+  <div id="form-area">
+    <label>Username</label>
+    <input type="text" id="username" placeholder="Enter username" autocomplete="username" />
+
+    <div class="register-field" id="email-field">
+      <label>Email</label>
+      <input type="email" id="email" placeholder="Enter email" autocomplete="email" />
+    </div>
+
+    <label>Password</label>
+    <input type="password" id="password" placeholder="Enter password" autocomplete="current-password" />
+
+    <div class="register-field" id="confirm-field">
+      <label>Confirm Password</label>
+      <input type="password" id="confirm" placeholder="Confirm password" />
+    </div>
+
+    <button class="btn-submit" id="submit-btn" onclick="handleSubmit()">Login</button>
+    <div class="msg" id="msg"></div>
+  </div>
+</div>
+
+<script>
+  // If already logged in, go to game
+  if (localStorage.getItem('checkers_token')) {
+    window.location.href = '/';
+  }
+
+  let mode = 'login';
+
+  function switchTab(m) {
+    mode = m;
+    document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', (i===0) === (m==='login')));
+    document.querySelectorAll('.register-field').forEach(f => f.style.display = m==='register' ? 'block' : 'none');
+    document.getElementById('submit-btn').textContent = m === 'login' ? 'Login' : 'Create Account';
+    document.getElementById('msg').textContent = '';
+    document.getElementById('msg').className = 'msg';
+  }
+
+  async function handleSubmit() {
+    const btn      = document.getElementById('submit-btn');
+    const msgEl    = document.getElementById('msg');
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    msgEl.textContent = '';
+    msgEl.className = 'msg';
+
+    if (!username || !password) {
+      msgEl.textContent = 'Please fill all fields.';
+      msgEl.className = 'msg error';
+      return;
+    }
+
+    if (mode === 'register') {
+      const email   = document.getElementById('email').value.trim();
+      const confirm = document.getElementById('confirm').value;
+      if (!email) { msgEl.textContent = 'Email is required.'; msgEl.className='msg error'; return; }
+      if (password !== confirm) { msgEl.textContent = 'Passwords do not match.'; msgEl.className='msg error'; return; }
+      if (password.length < 6)  { msgEl.textContent = 'Password must be at least 6 characters.'; msgEl.className='msg error'; return; }
+    }
+
+    btn.disabled = true;
+    btn.textContent = mode === 'login' ? 'Logging in…' : 'Creating account…';
+
+    try {
+      const body = mode === 'login'
+        ? { username, password }
+        : { username, email: document.getElementById('email').value.trim(), password };
+
+      const res  = await fetch(`http://localhost:3000/api/auth/${mode}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+
+      localStorage.setItem('checkers_token', data.token);
+      localStorage.setItem('checkers_user',  JSON.stringify(data.user));
+
+      msgEl.textContent = mode === 'login' ? 'Welcome back! Loading game…' : 'Account created! Loading game…';
+      msgEl.className = 'msg success';
+
+      setTimeout(() => { window.location.href = '/'; }, 800);
+    } catch (e) {
+      msgEl.textContent = e.message;
+      msgEl.className = 'msg error';
+      btn.disabled = false;
+      btn.textContent = mode === 'login' ? 'Login' : 'Create Account';
+    }
+  }
+
+  // Enter key support
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') handleSubmit(); });
+</script>
+</body>
+</html>
